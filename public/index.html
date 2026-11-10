@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee & Tea Take-away | MVP Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Top Announcement Bar -->
+    <div class="bg-stone-900 text-stone-300 text-xs py-2 px-4 border-b border-stone-800">
+        <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Hệ thống MVP Demo: <b>Đặt thức uống mang đi tích hợp thanh toán điện tử</b></span>
+            </div>
+            <div class="text-stone-400">
+                Môn học: <span class="text-stone-200 font-medium">Xây dựng phần mềm Web</span> &bull; GVHD: <span class="text-amber-400 font-semibold">Thầy Trần Văn Hùng</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-stone-200/80">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-900 text-amber-200 flex items-center justify-center font-bold text-lg shadow-sm">
+                    <i class="fa-solid fa-mug-saucer"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold tracking-tight text-stone-900">BREW & TEA</h1>
+                    <p class="text-[10px] tracking-widest uppercase text-stone-400 font-semibold">Take-away Platform</p>
+                </div>
+            </div>
+
+            <!-- Student Badges -->
+            <div class="hidden sm:flex items-center gap-2">
+                <div class="flex items-center gap-2 bg-stone-100 hover:bg-stone-200/70 transition px-3 py-1.5 rounded-full border border-stone-200 text-xs">
+                    <span class="w-5 h-5 rounded-full bg-amber-900 text-white flex items-center justify-center text-[10px] font-bold">1</span>
+                    <span class="font-medium text-stone-700">Lê Nguyễn Chí Bảo</span>
+                    <span class="font-mono text-stone-400 text-[11px]">DH52200361</span>
+                </div>
+                <div class="flex items-center gap-2 bg-stone-100 hover:bg-stone-200/70 transition px-3 py-1.5 rounded-full border border-stone-200 text-xs">
+                    <span class="w-5 h-5 rounded-full bg-amber-900 text-white flex items-center justify-center text-[10px] font-bold">2</span>
+                    <span class="font-medium text-stone-700">Trang Sĩ Anh Hào</span>
+                    <span class="font-mono text-stone-400 text-[11px]">DH52200644</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
+        <!-- Status Bar -->
+        <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200">
+            <div>
+                <h2 class="text-2xl font-bold tracking-tight text-stone-900">Thực đơn nổi bật</h2>
+                <p class="text-sm text-stone-500 mt-1">Dữ liệu thức uống được nạp động từ Cơ sở dữ liệu SQLite qua REST API.</p>
+            </div>
+            <div>
+                <span id="db-status" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200">
+                    <i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu CSDL...
+                </span>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div id="drinks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Dynamic Data -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-stone-200 py-6 text-center text-xs text-stone-400">
+        <p>&copy; 2026 Nhóm 10 &bull; Đề tài nghiên cứu API Cổng thanh toán & Ứng dụng Take-away[cite: 16, 18].</p>
+    </footer>
+
+    <script>
+        fetch('/api/drinks')
+            .then(res => res.json())
+            .then(data => {
+                const status = document.getElementById('db-status');
+                status.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                status.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500"></i> Đã nạp thành công từ CSDL';
+
+                const grid = document.getElementById('drinks-grid');
+                grid.innerHTML = data.map(item => `
+                    <div class="group bg-white rounded-2xl border border-stone-200/90 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 overflow-hidden flex flex-col">
+                        <div class="relative overflow-hidden bg-stone-100 h-48">
+                            <img src="${item.image}" alt="${item.name}" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                                 onerror="this.src='https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=500'">
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-white/90 backdrop-blur-sm text-stone-800 shadow-sm">
+                                ${item.category}
+                            </span>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-stone-800 text-base leading-snug group-hover:text-amber-800 transition line-clamp-1">
+                                    ${item.name}
+                                </h3>
+                                <p class="text-xs text-stone-400 mt-1">Chuẩn vị &bull; Đóng gói mang đi</p>
+                            </div>
+                            <div class="mt-5 pt-3 border-t border-stone-100 flex items-center justify-between">
+                                <div>
+                                    <span class="text-[10px] text-stone-400 block uppercase">Giá bán</span>
+                                    <span class="text-base font-extrabold text-amber-900">
+                                        ${Number(item.price).toLocaleString('vi-VN')} <span class="text-xs font-medium">đ</span>
+                                    </span>
+                                </div>
+                                <button class="h-9 px-3.5 rounded-xl bg-stone-900 hover:bg-amber-900 text-white text-xs font-semibold transition active:scale-95 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus text-[10px]"></i> Đặt món
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            })
+            .catch(err => {
+                const status = document.getElementById('db-status');
+                status.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+                status.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Lỗi kết nối CSDL';
+            });
+    </script>
+</body>
+</html>
