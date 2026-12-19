@@ -66,12 +66,16 @@ db.serialize(() => {
   db.get('SELECT COUNT(*) as count FROM drinks', (err, row) => {
     if (row && row.count === 0) {
       const stmt = db.prepare('INSERT INTO drinks (name, price, category, image) VALUES (?, ?, ?, ?)');
-      stmt.run('Cà phê sữa đá', 29000, 'Coffee', 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=600&q=80');
-      stmt.run('Bạc xỉu Sài Gòn', 32000, 'Coffee', 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=600&q=80');
+      stmt.run('Cà phê sữa đá Sài Gòn', 29000, 'Coffee', 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=600&q=80');
+      stmt.run('Bạc xỉu kem sữa', 32000, 'Coffee', 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=600&q=80');
       stmt.run('Trà đào cam sả', 35000, 'Tea', 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80');
-      stmt.run('Trà sữa trân châu đường đen', 39000, 'Tea', 'https://images.unsplash.com/photo-1558857563-b37fe68eb785?auto=format&fit=crop&w=600&q=80');
+      stmt.run('Trà sữa trân châu đường đen', 39000, 'Tea', 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80');
+      stmt.run('Bánh mỳ giòn Pate Thịt nguội', 25000, 'Bánh mỳ', 'https://images.unsplash.com/photo-1600454021970-351eff4a6554?auto=format&fit=crop&w=600&q=80');
+      stmt.run('Bánh mỳ que Hải Phòng cay giòn', 15000, 'Bánh mỳ', 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80');
+      stmt.run('Bánh bông lan trứng muối mềm', 35000, 'Bánh ngọt', 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80');
+      stmt.run('Bánh gối chiên giòn nhân thịt', 22000, 'Đồ ăn nhanh', 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80');
       stmt.finalize();
-      console.log('Đã khởi tạo bảng drinks và dữ liệu mẫu.');
+      console.log('Đã khởi tạo thực đơn 8 món nước & bánh thành công.');
     }
   });
 

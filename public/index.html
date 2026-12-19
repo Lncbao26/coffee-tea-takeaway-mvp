@@ -1,134 +1,547 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Coffee & Tea Take-away | MVP Demo</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BREW &amp; BITE — Coffee, Tea &amp; Bakery Take-away</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-<body class="bg-stone-50 text-stone-800 antialiased min-h-screen flex flex-col justify-between">
+<body class="bg-[#F8F6F2] text-stone-800 antialiased selection:bg-amber-200 selection:text-amber-950">
 
-    <!-- Top Announcement Bar -->
-    <div class="bg-stone-900 text-stone-300 text-xs py-2 px-4 border-b border-stone-800">
-        <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-2">
-            <div class="flex items-center gap-2">
-                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>Hệ thống MVP Demo: <b>Đặt thức uống mang đi tích hợp thanh toán điện tử</b></span>
-            </div>
-            <div class="text-stone-400">
-                Môn học: <span class="text-stone-200 font-medium">Xây dựng phần mềm Web</span> &bull; GVHD: <span class="text-amber-400 font-semibold">Thầy Trần Văn Hùng</span>
-            </div>
+  <!-- 1. TOP BAR THÔNG TIN ĐỒ ÁN -->
+  <div class="bg-[#1C1917] text-stone-300 text-[11px] sm:text-xs py-2 px-4 border-b border-stone-800">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-1.5">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Đồ án cuối kỳ: <strong class="text-white">Website đặt thức uống &amp; đồ ăn nhanh Take-away</strong></span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <span>GVHD: <strong class="text-amber-400">Thầy Trần Văn Hùng</strong></span>
+        <span class="text-stone-600">|</span>
+        <span>Nhóm 10: <strong class="text-stone-200">Lê Nguyễn Chí Bảo</strong> &amp; <strong class="text-stone-200">Trang Sĩ Anh Hào</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. HEADER KÍNH MỜ SANG TRỌNG -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-xl border-b border-stone-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-18 py-3.5 flex justify-between items-center gap-4">
+      <!-- Logo -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-800 via-amber-900 to-stone-900 text-amber-200 flex items-center justify-center text-xl shadow-md shadow-amber-950/15">
+          ☕
         </div>
+        <div>
+          <h1 class="font-extrabold text-xl tracking-tight text-stone-900 leading-none">
+            BREW <span class="text-amber-700">&amp;</span> BITE
+          </h1>
+          <p class="text-[10px] font-bold tracking-[0.2em] text-stone-400 uppercase mt-1">
+            Coffee &bull; Tea &bull; Bakery
+          </p>
+        </div>
+      </div>
+
+      <!-- Khu vực Tài khoản & Giỏ hàng -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Nút Đăng nhập / Thông tin User -->
+        <div id="authArea">
+          <button onclick="openAuthModal()" class="px-4 py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200/80 text-stone-800 text-xs sm:text-sm font-bold transition flex items-center gap-2">
+            <span>👤</span>
+            <span>Đăng nhập / Tích điểm</span>
+          </button>
+        </div>
+
+        <!-- Nút Giỏ hàng -->
+        <button onclick="toggleCart()" class="group bg-stone-900 hover:bg-amber-800 text-white text-xs sm:text-sm font-bold px-4 sm:px-5 py-2.5 rounded-2xl shadow-md shadow-stone-900/10 transition-all flex items-center gap-2.5">
+          <span>🛒 Giỏ hàng</span>
+          <span id="cartCount" class="bg-amber-500 group-hover:bg-white text-stone-950 text-xs font-extrabold px-2.5 py-0.5 rounded-full transition">
+            0
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. HERO BANNER BO GÓC LỚN SANG TRỌNG -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-2">
+    <div class="relative rounded-[2rem] overflow-hidden bg-gradient-to-r from-[#291D16] via-[#3E271A] to-[#1F1A17] text-white p-7 sm:p-11 shadow-xl shadow-stone-900/10">
+      <!-- Ánh sáng trang trí -->
+      <div class="absolute -right-16 -top-16 w-72 h-72 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute left-1/3 -bottom-20 w-72 h-72 bg-orange-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold mb-3.5">
+            <span>✨</span>
+            <span>Đặt trước trực tuyến &bull; Thanh toán VietQR tự động</span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            Thức uống đậm vị &amp; Bánh nóng giòn <span class="text-amber-400">sẵn sàng mang đi</span>
+          </h2>
+          <p class="text-stone-300 text-xs sm:text-sm mt-2.5 leading-relaxed max-w-xl">
+            Kết hợp hoàn hảo giữa Cà phê pha máy, Trà trái cây tươi cùng Bánh mỳ giòn, Bánh mỳ que, Bánh mềm và Bánh gối nóng hổi.
+          </p>
+        </div>
+
+        <!-- Thẻ trạng thái CSDL & Thành viên -->
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-4 sm:p-5 text-xs space-y-2 shrink-0 w-full lg:w-auto">
+          <div class="flex items-center justify-between gap-6">
+            <span class="text-stone-300">Trạng thái CSDL:</span>
+            <span id="dbStatus" class="font-bold text-emerald-400">● SQLite Connected</span>
+          </div>
+          <div class="flex items-center justify-between gap-6 border-t border-white/10 pt-2">
+            <span class="text-stone-300">SV Thực hiện:</span>
+            <span class="font-semibold text-white">Bảo (361) &bull; Hào (644)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. BỘ LỌC DANH MỤC (PILL TABS BO TRÒN) & TÌM KIẾM -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-7 pb-20">
+    <div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4 mb-8">
+      <!-- Các nút danh mục bo tròn dạng Pill -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="selectCategory('ALL')" id="tab-ALL" class="cat-pill shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-stone-900 text-white shadow-sm transition">
+          🍽️ Tất cả thực đơn
+        </button>
+        <button onclick="selectCategory('Coffee')" id="tab-Coffee" class="cat-pill shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-600 hover:bg-amber-50 hover:text-amber-900 border border-stone-200/80 transition">
+          ☕ Cà phê (Coffee)
+        </button>
+        <button onclick="selectCategory('Tea')" id="tab-Tea" class="cat-pill shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-600 hover:bg-amber-50 hover:text-amber-900 border border-stone-200/80 transition">
+          🧋 Trà &amp; Trà sữa
+        </button>
+        <button onclick="selectCategory('Bánh mỳ')" id="tab-Bánh mỳ" class="cat-pill shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-600 hover:bg-amber-50 hover:text-amber-900 border border-stone-200/80 transition">
+          🥖 Bánh mỳ &amp; Bánh que
+        </button>
+        <button onclick="selectCategory('Bánh ngọt')" id="tab-Bánh ngọt" class="cat-pill shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-600 hover:bg-amber-50 hover:text-amber-900 border border-stone-200/80 transition">
+          🧁 Bánh mềm
+        </button>
+        <button onclick="selectCategory('Đồ ăn nhanh')" id="tab-Đồ ăn nhanh" class="cat-pill shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-600 hover:bg-amber-50 hover:text-amber-900 border border-stone-200/80 transition">
+          🥟 Bánh gối &amp; Ăn nhanh
+        </button>
+      </div>
+
+      <!-- Ô tìm kiếm & Sắp xếp -->
+      <div class="flex items-center gap-2.5">
+        <div class="relative flex-1 sm:w-60">
+          <input
+            type="text"
+            id="searchInput"
+            oninput="renderMenu()"
+            placeholder="Tìm cà phê, bánh mỳ..."
+            class="w-full pl-9 pr-4 py-2.5 bg-white border border-stone-200/90 rounded-full text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-700 shadow-2xs"
+          />
+          <span class="absolute left-3.5 top-2.5 text-stone-400 text-xs">🔍</span>
+        </div>
+
+        <select
+          id="sortSelect"
+          onchange="renderMenu()"
+          class="px-4 py-2.5 bg-white border border-stone-200/90 rounded-full text-xs sm:text-sm font-semibold text-stone-700 focus:outline-none focus:border-amber-700 shadow-2xs"
+        >
+          <option value="default">Mặc định</option>
+          <option value="asc">Giá tăng dần</option>
+          <option value="desc">Giá giảm dần</option>
+        </select>
+      </div>
     </div>
 
-    <!-- Navigation Header -->
-    <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-stone-200/80">
-        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-900 text-amber-200 flex items-center justify-center font-bold text-lg shadow-sm">
-                    <i class="fa-solid fa-mug-saucer"></i>
-                </div>
-                <div>
-                    <h1 class="text-base font-extrabold tracking-tight text-stone-900">BREW & TEA</h1>
-                    <p class="text-[10px] tracking-widest uppercase text-stone-400 font-semibold">Take-away Platform</p>
-                </div>
-            </div>
+    <!-- 5. LƯỚI THẺ SẢN PHẨM BO GÓC MỀM MẠI (CARD GRID) -->
+    <div id="drinksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <!-- Render tự động bằng JS -->
+    </div>
+  </main>
 
-            <!-- Student Badges -->
-            <div class="hidden sm:flex items-center gap-2">
-                <div class="flex items-center gap-2 bg-stone-100 hover:bg-stone-200/70 transition px-3 py-1.5 rounded-full border border-stone-200 text-xs">
-                    <span class="w-5 h-5 rounded-full bg-amber-900 text-white flex items-center justify-center text-[10px] font-bold">1</span>
-                    <span class="font-medium text-stone-700">Lê Nguyễn Chí Bảo</span>
-                    <span class="font-mono text-stone-400 text-[11px]">DH52200361</span>
-                </div>
-                <div class="flex items-center gap-2 bg-stone-100 hover:bg-stone-200/70 transition px-3 py-1.5 rounded-full border border-stone-200 text-xs">
-                    <span class="w-5 h-5 rounded-full bg-amber-900 text-white flex items-center justify-center text-[10px] font-bold">2</span>
-                    <span class="font-medium text-stone-700">Trang Sĩ Anh Hào</span>
-                    <span class="font-mono text-stone-400 text-[11px]">DH52200644</span>
-                </div>
-            </div>
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-stone-200/80 py-6 text-center text-xs text-stone-500">
+    &copy; 2026 <strong class="text-stone-800">BREW &amp; BITE Take-away</strong> &bull; Nhóm 10:
+    <strong>Lê Nguyễn Chí Bảo</strong> (DH52200361) &amp; <strong>Trang Sĩ Anh Hào</strong> (DH52200644) &bull; GVHD: <strong class="text-amber-800">Thầy Trần Văn Hùng</strong>
+  </footer>
+
+  <!-- DRAWER GIỎ HÀNG & THANH TOÁN -->
+  <div id="cartDrawer" class="fixed inset-0 bg-stone-950/45 backdrop-blur-xs z-50 hidden justify-end">
+    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl rounded-l-3xl overflow-hidden">
+      <div class="p-6 border-b border-stone-100 flex justify-between items-center">
+        <div>
+          <h3 class="font-extrabold text-lg text-stone-900">Giỏ hàng của bạn</h3>
+          <p class="text-xs text-stone-400">Kiểm tra món và chọn phương thức thanh toán</p>
         </div>
-    </header>
+        <button onclick="toggleCart()" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 font-bold text-stone-600 transition">✕</button>
+      </div>
 
-    <!-- Main Content -->
-    <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full">
-        <!-- Status Bar -->
-        <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200">
+      <div id="cartItems" class="flex-1 overflow-y-auto p-6 space-y-3"></div>
+
+      <div class="p-6 border-t border-stone-100 bg-[#FAF8F5] space-y-3.5">
+        <div class="flex justify-between items-center font-extrabold">
+          <span class="text-sm text-stone-600">Tổng thanh toán:</span>
+          <span id="cartTotal" class="text-2xl text-amber-800">0 đ</span>
+        </div>
+
+        <form id="orderForm" onsubmit="handleCheckout(event)" class="space-y-2.5">
+          <input type="text" id="custName" required placeholder="Họ tên người nhận *" class="w-full px-4 py-2.5 bg-white border border-stone-200 rounded-2xl text-sm focus:outline-none focus:border-amber-700" />
+          <input type="tel" id="custPhone" required placeholder="Số điện thoại *" class="w-full px-4 py-2.5 bg-white border border-stone-200 rounded-2xl text-sm focus:outline-none focus:border-amber-700" />
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <select id="orderType" class="px-3.5 py-2.5 bg-white border border-stone-200 rounded-2xl text-xs font-bold text-stone-700">
+              <option value="Nhận tại quầy">Nhận tại quầy</option>
+              <option value="Giao tận nơi">Giao tận nơi</option>
+            </select>
+            <select id="paymentMethod" class="px-3.5 py-2.5 bg-white border border-stone-200 rounded-2xl text-xs font-bold text-stone-700">
+              <option value="VietQR">Chuyển khoản VietQR</option>
+              <option value="Tiền mặt">Tiền mặt tại quầy</option>
+            </select>
+          </div>
+
+          <button type="submit" class="w-full bg-gradient-to-r from-amber-800 to-stone-900 hover:from-amber-900 hover:to-black text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-amber-950/15 transition">
+            Xác nhận đặt đơn
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ĐĂNG NHẬP / ĐĂNG KÝ -->
+  <div id="authModal" class="fixed inset-0 bg-stone-950/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 id="authTitle" class="text-lg font-extrabold text-stone-900">Đăng nhập thành viên</h3>
+        <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-stone-100 font-bold text-stone-500">✕</button>
+      </div>
+
+      <div class="flex bg-stone-100 p-1 rounded-2xl text-xs font-bold">
+        <button type="button" onclick="switchAuthMode('login')" id="btnModeLogin" class="flex-1 py-2 rounded-xl bg-white text-stone-900 shadow-2xs">Đăng nhập</button>
+        <button type="button" onclick="switchAuthMode('register')" id="btnModeReg" class="flex-1 py-2 rounded-xl text-stone-500">Đăng ký mới</button>
+      </div>
+
+      <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+        <div id="regNameBox" class="hidden">
+          <input type="text" id="authFullName" placeholder="Họ và tên của bạn" class="w-full px-4 py-2.5 border border-stone-200 rounded-2xl text-sm" />
+        </div>
+        <input type="text" id="authPhone" required placeholder="Số điện thoại (hoặc 'admin')" class="w-full px-4 py-2.5 border border-stone-200 rounded-2xl text-sm" />
+        <input type="password" id="authPassword" required placeholder="Mật khẩu (Admin: 123456)" class="w-full px-4 py-2.5 border border-stone-200 rounded-2xl text-sm" />
+
+        <button type="submit" id="authSubmitBtn" class="w-full bg-amber-800 hover:bg-amber-900 text-white font-bold py-3 rounded-2xl text-sm transition">
+          Đăng nhập
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL MÃ QR SEPAY & XÁC NHẬN ĐƠN -->
+  <div id="successModal" class="fixed inset-0 bg-stone-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl space-y-4">
+      <div class="w-14 h-14 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-2xl font-black mx-auto">
+        ✓
+      </div>
+      <h3 class="text-xl font-extrabold text-stone-900">Đặt Đơn Thành Công!</h3>
+      <p class="text-xs text-stone-500">
+        Mã đơn hàng: <b id="resOrderCode" class="text-amber-800 font-mono text-sm"></b>
+      </p>
+
+      <div id="qrSection" class="bg-stone-50 p-4 rounded-2xl border border-dashed border-stone-300">
+        <p class="text-xs font-bold text-stone-700 mb-2">Quét mã VietQR (SePay) để thanh toán:</p>
+        <img id="resQrImg" src="" alt="VietQR SePay" class="w-48 h-48 mx-auto rounded-2xl border bg-white p-1.5 shadow-xs" />
+        <p id="resAmount" class="text-sm font-extrabold text-amber-800 mt-2"></p>
+      </div>
+
+      <button onclick="closeModal()" class="w-full bg-stone-900 text-white font-bold py-3 rounded-2xl">
+        Hoàn tất
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let drinksData = [];
+    let currentCategory = 'ALL';
+    let cart = [];
+    let authMode = 'login';
+    let currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+    // Ảnh dự phòng an toàn nếu link mạng lỗi
+    const FALLBACK_IMG = 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80';
+
+    // 1. Tải danh sách món từ API
+    async function loadDrinks() {
+      try {
+        const res = await fetch('/api/drinks');
+        drinksData = await res.json();
+        renderMenu();
+      } catch (err) {
+        document.getElementById('dbStatus').innerText = '● Lỗi kết nối API';
+        document.getElementById('dbStatus').className = 'font-bold text-rose-400';
+      }
+    }
+
+    // 2. Chọn danh mục (Coffee, Tea, Bánh mỳ, Bánh ngọt, Đồ ăn nhanh)
+    function selectCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.className = 'cat-pill shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white text-stone-600 hover:bg-amber-50 hover:text-amber-900 border border-stone-200/80 transition';
+      });
+      const activeBtn = document.getElementById('tab-' + cat);
+      if (activeBtn) {
+        activeBtn.className = 'cat-pill shrink-0 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-stone-900 text-white shadow-sm transition';
+      }
+      renderMenu();
+    }
+
+    // 3. Render thực đơn bo góc sang trọng
+    function renderMenu() {
+      const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
+      const sortType = document.getElementById('sortSelect').value;
+
+      let list = drinksData.filter(item => {
+        const matchCat = currentCategory === 'ALL' || item.category.toLowerCase() === currentCategory.toLowerCase();
+        const matchText = item.name.toLowerCase().includes(keyword);
+        return matchCat && matchText;
+      });
+
+      if (sortType === 'asc') list.sort((a, b) => a.price - b.price);
+      if (sortType === 'desc') list.sort((a, b) => b.price - a.price);
+
+      const grid = document.getElementById('drinksGrid');
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-16 text-stone-400 text-sm">Không tìm thấy món phù hợp trong danh mục này.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(item => `
+        <div class="group bg-white rounded-[1.75rem] p-3.5 border border-stone-200/70 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
+          <div>
+            <div class="relative h-48 rounded-2xl overflow-hidden bg-stone-100">
+              <img
+                src="${item.image}"
+                alt="${item.name}"
+                onerror="this.onerror=null; this.src='${FALLBACK_IMG}';"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              />
+              <span class="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-stone-800 text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow-2xs">
+                ${item.category}
+              </span>
+            </div>
+
+            <div class="px-1.5 pt-3.5">
+              <h3 class="font-bold text-base text-stone-900 group-hover:text-amber-800 transition line-clamp-1">${item.name}</h3>
+              <p class="text-xs text-stone-400 mt-1">Chuẩn vị &bull; Đóng gói mang đi</p>
+            </div>
+          </div>
+
+          <div class="px-1.5 pt-4 mt-3 border-t border-stone-100 flex items-center justify-between">
             <div>
-                <h2 class="text-2xl font-bold tracking-tight text-stone-900">Thực đơn nổi bật</h2>
-                <p class="text-sm text-stone-500 mt-1">Dữ liệu thức uống được nạp động từ Cơ sở dữ liệu SQLite qua REST API.</p>
+              <span class="text-[10px] font-bold text-stone-400 uppercase block">Giá bán</span>
+              <span class="text-base font-extrabold text-amber-800">${item.price.toLocaleString('vi-VN')} đ</span>
             </div>
-            <div>
-                <span id="db-status" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200">
-                    <i class="fa-solid fa-spinner fa-spin"></i> Đang tải dữ liệu CSDL...
-                </span>
-            </div>
+            <button
+              onclick="addToCart(${item.id})"
+              class="bg-stone-900 hover:bg-amber-800 active:scale-95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xs transition flex items-center gap-1.5"
+            >
+              <span>+</span>
+              <span>Đặt món</span>
+            </button>
+          </div>
         </div>
+      `).join('');
+    }
 
-        <!-- Products Grid -->
-        <div id="drinks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <!-- Dynamic Data -->
+    // 4. Giỏ hàng
+    function addToCart(id) {
+      const drink = drinksData.find(d => d.id === id);
+      if (!drink) return;
+      const exist = cart.find(c => c.id === id);
+      if (exist) exist.quantity += 1;
+      else cart.push({ id: drink.id, name: drink.name, price: drink.price, quantity: 1 });
+      renderCart();
+      if (document.getElementById('cartDrawer').classList.contains('hidden')) toggleCart();
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(c => c.id === id);
+      if (!item) return;
+      item.quantity += delta;
+      if (item.quantity <= 0) cart = cart.filter(c => c.id !== id);
+      renderCart();
+    }
+
+    function renderCart() {
+      const totalQty = cart.reduce((s, i) => s + i.quantity, 0);
+      const totalMoney = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+
+      document.getElementById('cartCount').innerText = totalQty;
+      document.getElementById('cartTotal').innerText = totalMoney.toLocaleString('vi-VN') + ' đ';
+
+      const box = document.getElementById('cartItems');
+      if (cart.length === 0) {
+        box.innerHTML = '<p class="text-center text-stone-400 text-sm py-12">Giỏ hàng đang trống.</p>';
+        return;
+      }
+
+      box.innerHTML = cart.map(item => `
+        <div class="flex justify-between items-center bg-stone-50 p-3.5 rounded-2xl border border-stone-200/60">
+          <div>
+            <div class="font-bold text-sm text-stone-900">${item.name}</div>
+            <div class="text-xs font-bold text-amber-800 mt-0.5">${(item.price * item.quantity).toLocaleString('vi-VN')} đ</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="changeQty(${item.id}, -1)" class="w-7 h-7 rounded-full bg-white border border-stone-200 font-bold text-stone-600">-</button>
+            <span class="text-sm font-extrabold w-5 text-center">${item.quantity}</span>
+            <button onclick="changeQty(${item.id}, 1)" class="w-7 h-7 rounded-full bg-white border border-stone-200 font-bold text-stone-600">+</button>
+          </div>
         </div>
-    </main>
+      `).join('');
+    }
 
-    <!-- Footer -->
-    <footer class="bg-white border-t border-stone-200 py-6 text-center text-xs text-stone-400">
-        <p>&copy; 2026 Nhóm 10 &bull; Đề tài nghiên cứu API Cổng thanh toán & Ứng dụng Take-away[cite: 16, 18].</p>
-    </footer>
+    function toggleCart() {
+      const drawer = document.getElementById('cartDrawer');
+      drawer.classList.toggle('hidden');
+      drawer.classList.toggle('flex');
+    }
 
-    <script>
-        fetch('/api/drinks')
-            .then(res => res.json())
-            .then(data => {
-                const status = document.getElementById('db-status');
-                status.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
-                status.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500"></i> Đã nạp thành công từ CSDL';
+    // 5. Thanh toán & Tạo đơn
+    async function handleCheckout(e) {
+      e.preventDefault();
+      if (cart.length === 0) return alert('Vui lòng chọn ít nhất 1 món!');
 
-                const grid = document.getElementById('drinks-grid');
-                grid.innerHTML = data.map(item => `
-                    <div class="group bg-white rounded-2xl border border-stone-200/90 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 overflow-hidden flex flex-col">
-                        <div class="relative overflow-hidden bg-stone-100 h-48">
-                            <img src="${item.image}" alt="${item.name}" 
-                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                                 onerror="this.src='https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=500'">
-                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-white/90 backdrop-blur-sm text-stone-800 shadow-sm">
-                                ${item.category}
-                            </span>
-                        </div>
-                        <div class="p-4 flex-1 flex flex-col justify-between">
-                            <div>
-                                <h3 class="font-bold text-stone-800 text-base leading-snug group-hover:text-amber-800 transition line-clamp-1">
-                                    ${item.name}
-                                </h3>
-                                <p class="text-xs text-stone-400 mt-1">Chuẩn vị &bull; Đóng gói mang đi</p>
-                            </div>
-                            <div class="mt-5 pt-3 border-t border-stone-100 flex items-center justify-between">
-                                <div>
-                                    <span class="text-[10px] text-stone-400 block uppercase">Giá bán</span>
-                                    <span class="text-base font-extrabold text-amber-900">
-                                        ${Number(item.price).toLocaleString('vi-VN')} <span class="text-xs font-medium">đ</span>
-                                    </span>
-                                </div>
-                                <button class="h-9 px-3.5 rounded-xl bg-stone-900 hover:bg-amber-900 text-white text-xs font-semibold transition active:scale-95 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-plus text-[10px]"></i> Đặt món
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                `).join('');
-            })
-            .catch(err => {
-                const status = document.getElementById('db-status');
-                status.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
-                status.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Lỗi kết nối CSDL';
-            });
-    </script>
+      const totalAmount = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+      const paymentMethod = document.getElementById('paymentMethod').value;
+
+      const payload = {
+        user_id: currentUser ? currentUser.id : null,
+        customer_name: document.getElementById('custName').value,
+        customer_phone: document.getElementById('custPhone').value,
+        order_type: document.getElementById('orderType').value,
+        payment_method: paymentMethod,
+        items: cart,
+        total_amount: totalAmount
+      };
+
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        toggleCart();
+        document.getElementById('resOrderCode').innerText = data.order_code;
+
+        const qrSection = document.getElementById('qrSection');
+        if (paymentMethod === 'VietQR') {
+          qrSection.classList.remove('hidden');
+          document.getElementById('resQrImg').src = data.qr_url;
+          document.getElementById('resAmount').innerText = `Số tiền: ${totalAmount.toLocaleString('vi-VN')} đ`;
+        } else {
+          qrSection.classList.add('hidden');
+        }
+
+        const modal = document.getElementById('successModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        if (currentUser) {
+          currentUser.points += Math.floor(totalAmount / 1000);
+          localStorage.setItem('currentUser', JSON.stringify(currentUser));
+          updateAuthUI();
+        }
+
+        cart = [];
+        renderCart();
+      }
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('successModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 6. Đăng nhập / Đăng ký & Phân quyền
+    function openAuthModal() {
+      const m = document.getElementById('authModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeAuthModal() {
+      const m = document.getElementById('authModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('regNameBox').classList.toggle('hidden', mode === 'login');
+      document.getElementById('authTitle').innerText = mode === 'login' ? 'Đăng nhập thành viên' : 'Đăng ký tài khoản mới';
+      document.getElementById('authSubmitBtn').innerText = mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản';
+      document.getElementById('btnModeLogin').className = mode === 'login' ? 'flex-1 py-2 rounded-xl bg-white text-stone-900 shadow-2xs' : 'flex-1 py-2 rounded-xl text-stone-500';
+      document.getElementById('btnModeReg').className = mode === 'register' ? 'flex-1 py-2 rounded-xl bg-white text-stone-900 shadow-2xs' : 'flex-1 py-2 rounded-xl text-stone-500';
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const endpoint = authMode === 'login' ? '/api/login' : '/api/register';
+      const body = {
+        full_name: document.getElementById('authFullName').value,
+        phone: document.getElementById('authPhone').value,
+        password: document.getElementById('authPassword').value
+      };
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        currentUser = data.user;
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        updateAuthUI();
+        closeAuthModal();
+      } else {
+        alert(data.error || 'Thao tác thất bại!');
+      }
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      localStorage.removeItem('currentUser');
+      updateAuthUI();
+    }
+
+    function updateAuthUI() {
+      const area = document.getElementById('authArea');
+      if (!currentUser) {
+        area.innerHTML = `
+          <button onclick="openAuthModal()" class="px-4 py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200/80 text-stone-800 text-xs sm:text-sm font-bold transition flex items-center gap-2">
+            <span>👤</span>
+            <span>Đăng nhập / Tích điểm</span>
+          </button>`;
+        return;
+      }
+
+      document.getElementById('custName').value = currentUser.full_name;
+      if (currentUser.phone !== 'admin') document.getElementById('custPhone').value = currentUser.phone;
+
+      area.innerHTML = `
+        <div class="flex items-center gap-2">
+          ${currentUser.role === 'ADMIN' ? `<a href="/admin.html" class="px-3.5 py-2 rounded-2xl bg-amber-100 text-amber-900 text-xs font-extrabold hover:bg-amber-200 transition">⚙️ Quản trị</a>` : ''}
+          <div class="px-3.5 py-2 rounded-2xl bg-stone-100 text-xs font-bold text-stone-800">
+            ${currentUser.full_name} <span class="text-amber-700">(${currentUser.points}đ)</span>
+          </div>
+          <button onclick="logoutUser()" class="text-xs text-stone-400 hover:text-rose-600 font-bold px-2">Thoát</button>
+        </div>`;
+    }
+
+    loadDrinks();
+    renderCart();
+    updateAuthUI();
+  </script>
 </body>
 </html>
