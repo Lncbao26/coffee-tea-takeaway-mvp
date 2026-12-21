@@ -40,7 +40,7 @@ export default function LoginPage() {
 
         <Form layout="vertical" onFinish={handleFinish}>
           <Form.Item
-            label="so dien thoai"
+            label="Số điện thoại"
             name="phone"
             rules={[
               { required: true, message: 'Vui lòng nhập SĐT' },

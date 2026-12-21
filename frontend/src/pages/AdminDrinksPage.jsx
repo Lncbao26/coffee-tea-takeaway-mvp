@@ -1,14 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Table, Button, Typography, Tag, Image,Popconfirm,Modal,Form,Input,InputNumber, Select,Space,Alert } from 'antd'
+import { Table, Button, Typography, Tag, Image,Popconfirm,Modal,Form,Input,InputNumber, Select,Space,message } from 'antd'
 
-import { deleteDrink,getDrinks } from '../api/drinksApi'
+import { createDrink, deleteDrink, getDrinks, updateDrink } from '../api/drinksApi'
+import { CATEGORY_OPTIONS, getCategoryLabel } from '../constants/categories'
 
-const CATEGORY_LABELS = { Coffee: 'Cà phê', Tea: 'Trà', Other: 'Khác' }
-const CATEGORY_OPTIONS = [
-  { label: 'Cà phê', value: 'Coffee' },
-  { label: 'Trà', value: 'Tea' },
-  { label: 'Khác', value: 'Other' },
-]
 export default function AdminDrinksPage() {
   const [drinks, setDrinks] = useState([])
   const [loading, setLoading] = useState(true)
@@ -24,8 +19,14 @@ export default function AdminDrinksPage() {
     }
   }
     const handleDelete = async (id)=>{
-        deleteDrink(id)
-        loadDrinks()
+        try {
+            await deleteDrink(id) // chờ xóa xong rồi mới tải lại danh sách
+            message.success('Đã xóa món')
+            await loadDrinks()
+        } catch (err) {
+            console.error(err)
+            message.error('Không xóa được món')
+        }
     }
     const [modalOpen, setModalOpen] = useState(false)
 const [editing, setEditing] = useState(null)
@@ -48,9 +49,11 @@ const handleSave = async (values) => {
     else await createDrink(values)               // thêm
     
     setModalOpen(false)
+    message.success('Đã lưu món')
     loadDrinks()
   } catch (err) {
     console.error(err)
+    message.error(err.response?.data?.error ?? 'Không lưu được món')
   } finally {
     setSaving(false)
   }
@@ -67,13 +70,18 @@ const handleSave = async (values) => {
     { title: 'Giá', 
         dataIndex: 'price', 
         render: (price) => `${price}đ` },
-    { title: 'Loại', dataIndex: 'category', render: (value) => <Tag>{CATEGORY_LABELS[value] ?? 'Khác'}</Tag> },
+    { title: 'Loại', dataIndex: 'category', render: (value) => <Tag>{getCategoryLabel(value)}</Tag> },
     {title:"Thao tác",
         render:(_,drink)=> (
-             <Popconfirm title={`Xóa món "${drink.name}"?`} okText="Xóa" cancelText="Hủy" onConfirm={() => handleDelete(drink.id)}>
-                <Button danger>Xóa</Button>
+            <Space>
                 <Button onClick={() => openEdit(drink)}>Sửa</Button>
-            </Popconfirm>
+                <Popconfirm 
+                  title={`Xóa món "${drink.name}"?`} 
+                  okText="Xóa" cancelText="Hủy" 
+                  onConfirm={() => handleDelete(drink.id)}>
+                    <Button danger>Xóa</Button>
+                </Popconfirm>
+            </Space>
         )
         
     }

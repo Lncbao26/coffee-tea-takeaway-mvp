@@ -1,12 +1,7 @@
 import { Card, Tag, Typography,Button, message } from 'antd'
-import CardMeta from 'antd/es/card/CardMeta'
 import { useCart } from '../context/CartContext'
+import { getCategoryLabel } from '../constants/categories'
 
-const CATEGORY_LABELS = {
-  Coffee: 'Cà phê',
-  Tea: 'Trà',
-  Other: 'Khác',
-}
 // Hiển thị 1 sản phẩm. Dữ liệu cha truyền xuống qua props: { product }.
 export default function ProductCard({ product }) {
    const {addToCart} = useCart()
@@ -26,12 +21,12 @@ export default function ProductCard({ product }) {
         
         />}
     >
-      <Card.Meta title={product.name} description={product.category === 'Coffee' ? 'Cà phê' : 'Trà'} />
+      <Card.Meta title={product.name} description={getCategoryLabel(product.category)}  />
       
 
       <div style={{ marginTop: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Typography.Text strong>{product.price}đ</Typography.Text>
-        <Tag>{CATEGORY_LABELS[product.category] ?? 'Khác'}</Tag>
+        <Tag>{getCategoryLabel(product.category)}</Tag>
       </div>
 
        <Button type="primary" block style={{ marginTop: 12 }} onClick={handleAdd}>

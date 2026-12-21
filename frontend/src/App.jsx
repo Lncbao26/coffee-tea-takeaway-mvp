@@ -6,6 +6,8 @@ import RegisterPage from './pages/RegisterPage'
 import CartPage from './pages/CartPage'
 import CheckoutPage from './pages/CheckoutPage'
 import AdminDrinksPage from './pages/AdminDrinksPage'
+import AdminOrdersPage from './pages/AdminOrdersPage'
+import ProtectedRoute from './components/ProtectedRoute'
 
 // "Bản đồ" các trang: URL nào thì hiện trang nào.
 export default function App() {
@@ -18,9 +20,8 @@ export default function App() {
         <Route path="/" element={<ProductListPage />} />
         <Route path='/cart' element={<CartPage/>}/>
         <Route path='/checkout' element={<CheckoutPage/>}/>
-        <Route path="/admin/drinks" element={<AdminDrinksPage />} />
-        {/* Sau này trang cần đăng nhập (giỏ hàng...) thì bọc bằng ProtectedRoute:
-        <Route path="/cart" element={<ProtectedRoute><CartPage /></ProtectedRoute>} /> */}
+        <Route path="/admin/drinks" element={<ProtectedRoute role="ADMIN"><AdminDrinksPage /></ProtectedRoute>} />
+        <Route path="/admin/orders" element={<ProtectedRoute role="ADMIN"><AdminOrdersPage /></ProtectedRoute>} />
       </Route>
     </Routes>
   )

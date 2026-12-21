@@ -1,4 +1,4 @@
-import { Layout, Typography, Button, Space,Badge } from 'antd'
+import { Layout, Typography, Button, Space,Badge, Tag } from 'antd'
 import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
@@ -22,25 +22,30 @@ export default function AppLayout() {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      <Header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      {/* flexWrap + height auto: màn hình hẹp thì các nút tự xuống dòng */}
+      <Header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', height: 'auto', minHeight: 64, paddingInline: 16 }}>
         <Link to="/">
           <Typography.Title level={4} style={{ color: '#fff', margin: 0 }}>
             Coffee & Tea Takeaway
           </Typography.Title>
         </Link>
 
-        <Space>
+        <Space wrap>
           <Badge count={totalQuantity}>
             <Button onClick={() => navigate('/cart')}>Giỏ hàng</Button>
           </Badge>
           {
             user?.role==="ADMIN" && (
-              <Button onClick={()=>navigate("/admin/drinks")}> Quản lý món</Button>
+              <>
+                <Button onClick={()=>navigate("/admin/drinks")}> Quản lý món</Button>
+                <Button onClick={()=>navigate("/admin/orders")}> Quản lý đơn</Button>
+              </>
             )
           }
           {user ? (
             <>
               <Typography.Text style={{ color: '#fff' }}>Xin chào, {user.full_name}</Typography.Text>
+              {user.role === 'CUSTOMER' && <Tag color="gold">{user.points ?? 0} điểm</Tag>}
               <Button onClick={handleLogout}>Đăng xuất</Button>
             </>
           ) : (

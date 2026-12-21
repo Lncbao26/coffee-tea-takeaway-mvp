@@ -11,7 +11,7 @@ const PAYMENT_OPTIONS = ['VietQR', 'Tiền mặt']
 
 export default function CheckoutPage(){
     const {items, totalAmount, clearCart} = useCart()
-    const {user} = useAuth()
+    const {user, addPoints} = useAuth()
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
     const [result, setResult] = useState(null) // kết quả sau khi đặt xong
@@ -27,7 +27,10 @@ export default function CheckoutPage(){
                 total_amount: totalAmount,
             })
             console.log('Kết quả đặt hàng:', data)
-            setResult({ ...data, payment_method: values.payment_method, total: totalAmount })
+            // Cùng công thức với BE: 1.000đ = 1 điểm, chỉ tính khi đã đăng nhập
+            const earnedPoints = user ? Math.floor(totalAmount / 1000) : 0
+            if (earnedPoints > 0) addPoints(earnedPoints)
+            setResult({ ...data, payment_method: values.payment_method, total: totalAmount, earnedPoints })
             clearCart()
         } catch (err) {
             setError(err.message)
@@ -43,6 +46,11 @@ export default function CheckoutPage(){
                 subTitle={`Mã đơn hàng: ${result.order_code}`}
                 extra={
                     <>
+                {user?.role === 'CUSTOMER' && result.earnedPoints > 0 && (
+                    <Typography.Paragraph strong>
+                        Bạn được cộng {result.earnedPoints} điểm. Tổng điểm: {user.points}
+                    </Typography.Paragraph>
+                )}
                 {result.payment_method === 'VietQR' && (
                     <div style={{ marginBottom: 24 }}>
                         <Typography.Paragraph>
@@ -77,6 +85,11 @@ export default function CheckoutPage(){
             <Typography.Title level={3}>Thông tin đặt hàng</Typography.Title>
             <Typography.Paragraph>
             {items.length} món, tổng <b>{totalAmount}đ</b>
+            </Typography.Paragraph>
+            <Typography.Paragraph type="secondary">
+            {user
+                ? user.role === 'CUSTOMER' && `Đơn này được cộng ${Math.floor(totalAmount / 1000)} điểm.`
+                : <><Link to="/login">Đăng nhập</Link> để tích điểm cho đơn này.</>}
             </Typography.Paragraph>
 
             {error && <Alert type="error" title={error} showIcon style={{ marginBottom: 16 }} />}

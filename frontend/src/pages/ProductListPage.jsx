@@ -1,33 +1,48 @@
-import { use, useEffect, useState } from 'react'
-import { Row, Col, Input, Typography, Empty, Spin, Segmented } from 'antd'
+import { useEffect, useState } from 'react'
+import { Row, Col, Input, Typography, Empty, Spin, Segmented, Select } from 'antd'
 import { getDrinks } from '../api/drinksApi'
 import ProductCard from '../components/ProductCard'
+import { CATEGORY_OPTIONS } from '../constants/categories'
 
-// label = chữ hiện cho người dùng, value = giá trị dùng trong code.
-// value của "Cà phê" và "Trà" phải khớp với trường category trong db.json.
-// 'all' là giá trị riêng của mình, nghĩa là "không lọc".
-const CATEGORY_OPTIONS = [
+const CATEGORY_FILTERS = [{ label: 'Tất cả', value: 'all' }, ...CATEGORY_OPTIONS]
+
+const PRICE_OPTIONS = [
   { label: 'Tất cả', value: 'all' },
-  { label: 'Cà phê', value: 'Coffee' },
-  { label: 'Trà', value: 'Tea' },
+  { label: 'Dưới 39k', value: 'low' },
+  { label: '39k – 49k', value: 'mid' },
+  { label: 'Từ 49k', value: 'high' },
 ]
-const PRICE_OPTIONS =[
-  { label: 'tat ca', value:'all'},
-  { label: 'duoi 39k', value:'low'},
-  { label: 'duoi 49k', value:'mid'},
-  { label: 'tren 50k', value:'high'},
+
+// [min, max): giá >= min và < max
+const PRICE_RANGES = {
+  all: [0, Infinity],
+  low: [0, 39000],
+  mid: [39000, 49000],
+  high: [49000, Infinity],
+}
+
+const SORT_OPTIONS = [
+  { label: 'Mặc định', value: 'default' },
+  { label: 'Giá thấp đến cao', value: 'price-asc' },
+  { label: 'Giá cao đến thấp', value: 'price-desc' },
+  { label: 'Tên A-Z', value: 'name' },
 ]
+
+const SORTERS = {
+  default: () => 0,
+  'price-asc': (a, b) => a.price - b.price,
+  'price-desc': (a, b) => b.price - a.price,
+  name: (a, b) => a.name.localeCompare(b.name),
+}
+
 export default function ProductListPage() {
-  const [products, setProducts] = useState([]) // danh sách gốc từ API
-  const [loading, setLoading] = useState(true) // đang tải?
-  const [keyword, setKeyword] = useState('') // chữ đang gõ trong ô tìm kiếm
+  const [products, setProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [keyword, setKeyword] = useState('')
+  const [category, setCategory] = useState('all')
+  const [priceRange, setPriceRange] = useState('all')
+  const [sortBy, setSortBy] = useState('default')
 
-  const [selectedCategory, setSelectedCategory] = useState('all') // loại đang chọn
-
-  const [priceRange, setPriceRange] =useState("all")
-
-
-  // Chạy 1 lần khi trang vừa hiện ra: gọi API lấy sản phẩm.
   useEffect(() => {
     getDrinks()
       .then(setProducts)
@@ -35,15 +50,15 @@ export default function ProductListPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  // Lọc: món chỉ hiện khi ĐÚNG LOẠI và ĐÚNG TỪ KHÓA.
-  const visible = products.filter((p) => 
-    (selectedCategory === 'all' || p.category === selectedCategory) &&
-    ( priceRange === "all" ||
-    (priceRange ==="low" && p.price <39000)||
-     (priceRange ==="mid" && p.price >39000 && p.price<49000)||
-     (priceRange ==="high" && p.price >49000)) &&
-     p.name.toLowerCase().includes(keyword.toLowerCase())
-  )
+  const [minPrice, maxPrice] = PRICE_RANGES[priceRange]
+
+  const visible = products
+    .filter((p) =>
+      (category === 'all' || p.category === category) &&
+      p.price >= minPrice && p.price < maxPrice &&
+      p.name.toLowerCase().includes(keyword.toLowerCase())
+    )
+    .sort(SORTERS[sortBy])
 
   return (
     <div style={{ padding: 24 }}>
@@ -56,16 +71,19 @@ export default function ProductListPage() {
           onChange={(e) => setKeyword(e.target.value)}
           style={{ maxWidth: 320 }}
         />
-        <Segmented
-          options={CATEGORY_OPTIONS}
-          value={selectedCategory}
-          onChange={setSelectedCategory}
-        />
-        <Segmented
-          options={PRICE_OPTIONS}
-          value={priceRange}
-          onChange={setPriceRange}
-        />
+        <div style={{ maxWidth: '100%', overflowX: 'auto' }}>
+          <Segmented 
+          options={CATEGORY_FILTERS} 
+          value={category} 
+          onChange={setCategory} />
+        </div>
+        <div style={{ maxWidth: '100%', overflowX: 'auto' }}>
+          <Segmented 
+          options={PRICE_OPTIONS} 
+          value={priceRange} 
+          onChange={setPriceRange} />
+        </div>
+        <Select options={SORT_OPTIONS} value={sortBy} onChange={setSortBy} />
       </div>
 
       {loading && <Spin size="large" />}

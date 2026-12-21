@@ -27,6 +27,7 @@ db.serialize(() => {
     category TEXT NOT NULL,
     image TEXT
   )`);
+// db.run('ALTER TABLE drinks ADD COLUMN note TEXT', () => {});
 
   // Bảng người dùng & phân quyền (CUSTOMER / ADMIN)
   db.run(`CREATE TABLE IF NOT EXISTS users (

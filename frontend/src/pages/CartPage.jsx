@@ -1,4 +1,4 @@
-import { data, useNavigate,Link } from "react-router-dom"
+import { useNavigate,Link } from "react-router-dom"
 import { useCart } from "../context/CartContext"
 import { Button, InputNumber, Table,Typography, Space ,Empty} from "antd"
 
@@ -18,10 +18,10 @@ export default function CartPage(){
         )
     }
     const columnsCart=[
-        {title:"Mon", dataIndex:"name" },
-        {title:"Gia", dataIndex:"price"},
+        {title:"Món", dataIndex:"name" },
+        {title:"Giá", dataIndex:"price"},
         {
-            title:"So luong", 
+            title:"Số lượng", 
             dataIndex:"quantity", 
             render:(quantity,item)=>(
                <InputNumber
@@ -33,14 +33,14 @@ export default function CartPage(){
             )
         },
         {
-            title:"Thanh tien",
+            title:"Thành tiền",
             render:(_,item)=> `${(item.quantity* item.price)}đ`    
         },
         {
             title:"",
             render:(_,item)=> (
                 <Button danger onClick={()=>removeItem(item.id)}>
-                    Xoa
+                    Xóa
                 </Button>
             )
         },

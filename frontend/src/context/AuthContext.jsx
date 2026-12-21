@@ -17,12 +17,23 @@ export function AuthProvider({ children }) {
     setUser(safeUser)
   }
 
+  // BE chưa có API lấy điểm mới nhất, nên sau khi đặt hàng FE tự cộng để hiển thị.
+  // Lần đăng nhập sau sẽ lấy lại số điểm chính xác từ server.
+  const addPoints = (earned) => {
+    setUser((current) => {
+      if (!current) return current
+      const updated = { ...current, points: (current.points ?? 0) + earned }
+      localStorage.setItem('user', JSON.stringify(updated))
+      return updated
+    })
+  }
+
   const logout = () => {
     localStorage.removeItem('user')
     setUser(null)
   }
 
-  return <AuthContext.Provider value={{ user, saveLogin, logout }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ user, saveLogin, addPoints, logout }}>{children}</AuthContext.Provider>
 }
 
 // Đường tắt: ở component nào cũng viết const { user } = useAuth()
