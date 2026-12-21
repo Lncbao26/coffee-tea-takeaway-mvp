@@ -155,6 +155,21 @@ app.post('/api/drinks', (req, res) => {
   );
 });
 
+app.put('/api/drinks/:id', (req, res) => {
+  const { name, price, category, image } = req.body;
+  if (!name || !price) return res.status(400).json({ error: 'Thiếu tên hoặc giá món' });
+
+  const finalImg = image || 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80';
+  db.run(
+    'UPDATE drinks SET name = ?, price = ?, category = ?, image = ? WHERE id = ?',
+    [name, price, category || 'Coffee', finalImg, req.params.id],
+    function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ success: true, updated: this.changes });
+    }
+  );
+});
+
 app.delete('/api/drinks/:id', (req, res) => {
   db.run('DELETE FROM drinks WHERE id = ?', [req.params.id], function (err) {
     if (err) return res.status(500).json({ error: err.message });
@@ -243,3 +258,6 @@ app.post('/api/sepay-webhook', (req, res) => {
 app.listen(PORT, () => {
   console.log(`Server đang chạy tại http://localhost:${PORT}`);
 });
+
+
+
