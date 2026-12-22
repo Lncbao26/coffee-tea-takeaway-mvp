@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản trị Hệ thống — BREW & BITE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-stone-100 text-stone-800 p-4 sm:p-8">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <div class="flex justify-between items-center bg-white p-5 rounded-2xl shadow-xs">
+      <div>
+        <h1 class="text-xl font-extrabold">⚙️ Trang Quản Trị Hệ Thống (Admin)</h1>
+        <p class="text-xs text-stone-500">Quản lý thực đơn &amp; cập nhật trạng thái đơn hàng trực tiếp từ SQLite</p>
+      </div>
+      <a href="/" class="px-4 py-2 bg-stone-900 text-white text-xs font-bold rounded-xl">← Về trang chủ</a>
+    </div>
+
+    <!-- Thêm món mới -->
+    <form id="add-form" class="bg-white p-5 rounded-2xl shadow-xs space-y-3">
+      <h2 class="font-bold text-sm">+ Thêm món mới vào thực đơn</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+        <input id="name" required placeholder="Tên món *" class="px-3 py-2 border rounded-xl text-xs" />
+        <input id="price" required type="number" placeholder="Giá bán (VNĐ) *" class="px-3 py-2 border rounded-xl text-xs" />
+        <input id="category" required placeholder="Danh mục (Coffee, Tea...)" class="px-3 py-2 border rounded-xl text-xs" />
+        <button type="submit" class="bg-amber-800 text-white text-xs font-bold rounded-xl py-2">Thêm món</button>
+      </div>
+    </form>
+
+    <!-- Danh sách thực đơn -->
+    <div class="bg-white p-5 rounded-2xl shadow-xs">
+      <h2 class="font-bold text-sm mb-3">Danh sách thực đơn hiện tại</h2>
+      <div id="drinks-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+    </div>
+
+    <!-- Danh sách đơn hàng -->
+    <div class="bg-white p-5 rounded-2xl shadow-xs">
+      <h2 class="font-bold text-sm mb-3">Danh sách đơn hàng</h2>
+      <div id="orders-list" class="space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+    if (!user || user.role !== 'ADMIN') {
+      alert('Bạn không có quyền truy cập trang Quản trị!');
+      window.location.href = '/';
+    }
+
+    async function loadData() {
+      const [drinksRes, ordersRes] = await Promise.all([fetch('/api/drinks'), fetch('/api/orders')]);
+      const drinks = await drinksRes.json();
+      const orders = await ordersRes.json();
+
+      document.getElementById('drinks-list').innerHTML = drinks.map(d => `
+        <div class="flex justify-between items-center p-2.5 border rounded-xl">
+          <div><b>${d.name}</b> (${d.category}) - <b class="text-amber-800">${Number(d.price).toLocaleString('vi-VN')}đ</b></div>
+          <button onclick="deleteDrink(${d.id})" class="px-2.5 py-1 bg-rose-100 text-rose-700 font-bold rounded-lg">Xóa</button>
+        </div>
+      `).join('');
+
+      document.getElementById('orders-list').innerHTML = orders.map(o => `
+        <div class="flex flex-wrap justify-between items-center p-3 border rounded-xl gap-2">
+          <div><b class="font-mono text-amber-800">${o.order_code}</b> &bull; <b>${o.customer_name}</b> (${o.customer_phone}) &bull; <b class="text-emerald-700">${Number(o.total_amount).toLocaleString('vi-VN')}đ</b></div>
+          <select onchange="updateStatus(${o.id}, this.value)" class="px-2.5 py-1.5 border rounded-lg font-bold bg-stone-50">
+            ${['Chờ thanh toán', 'Chờ xử lý', 'Đã thanh toán', 'Đang pha chế', 'Hoàn thành'].map(s => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('add-form').onsubmit = async (e) => {
+      e.preventDefault();
+      await fetch('/api/drinks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('name').value,
+          price: Number(document.getElementById('price').value),
+          category: document.getElementById('category').value
+        })
+      });
+      e.target.reset();
+      loadData();
+    };
+
+    async function deleteDrink(id) {
+      if (!confirm('Xóa món này?')) return;
+      await fetch('/api/drinks/' + id, { method: 'DELETE' });
+      loadData();
+    }
+
+    async function updateStatus(id, status) {
+      await fetch('/api/orders/' + id + '/status', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      loadData();
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
